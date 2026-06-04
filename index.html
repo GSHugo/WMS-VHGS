@@ -527,7 +527,7 @@ input:checked+.slider:before{transform:translateX(20px)}
 
 <script>
 // ═══════════════════════════════════════════════════════════
-const API = 'https://script.google.com/macros/s/AKfycbztZZphR1Pt8PCJjHwgefwbR28LqGYa6YGHgteL4h0uW8N1-tq8_S_knK3Tw7dnDWVa/exec';
+const API = 'https://script.google.com/macros/s/AKfycbzWWvCDPHZm3NtsIhQa3UNROCVFiEqB8cMBE_sJZ4TSMdqmTTA26jrkTHB4D3yoqMBT/exec';
 
 // Estado global
 let usuario = null;
@@ -539,10 +539,35 @@ let inventarioCache = [];
 
 // ─── API helper ─────────────────────────────────────────────
 async function api(params) {
-  const url = new URL(API);
-  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
-  const r = await fetch(url.toString());
-  return r.json();
+  return new Promise((resolve, reject) => {
+    const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random()*10000);
+    const url = new URL(API);
+    Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
+    url.searchParams.set('callback', cbName);
+
+    window[cbName] = function(data) {
+      delete window[cbName];
+      document.getElementById(cbName) && document.getElementById(cbName).remove();
+      resolve(data);
+    };
+
+    const script = document.createElement('script');
+    script.id = cbName;
+    script.src = url.toString();
+    script.onerror = () => {
+      delete window[cbName];
+      script.remove();
+      reject(new Error('Error de conexión'));
+    };
+    setTimeout(() => {
+      if (window[cbName]) {
+        delete window[cbName];
+        script.remove();
+        reject(new Error('Tiempo de espera agotado'));
+      }
+    }, 15000);
+    document.head.appendChild(script);
+  });
 }
 
 // ─── PANTALLAS ──────────────────────────────────────────────

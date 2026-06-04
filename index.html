@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="WMS Almacén"/>
+<meta name="theme-color" content="#185FA5"/>
+<title>WMS Almacén</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f4f8;min-height:100vh;color:#1a2433}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+
+/* TOPBAR */
+.topbar{background:#185FA5;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.topbar-title{flex:1;font-size:16px;font-weight:600}
+.topbar-sub{font-size:11px;opacity:.8;margin-top:1px}
+.back-btn{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:0 4px;line-height:1}
+
+/* CONTENT */
+.content{flex:1;padding:16px;overflow-y:auto;max-width:480px;width:100%;margin:0 auto}
+
+/* CARDS */
+.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:12px}
+.card-title{font-size:13px;color:#6b7a8d;margin-bottom:8px;font-weight:500}
+
+/* BOTONES */
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:8px;transition:opacity .15s}
+.btn:active{opacity:.8}
+.btn-primary{background:#185FA5;color:#fff}
+.btn-success{background:#1e7e34;color:#fff}
+.btn-danger{background:#c0392b;color:#fff}
+.btn-warn{background:#e67e22;color:#fff}
+.btn-gray{background:#ecf0f1;color:#2c3e50}
+.btn-outline{background:#fff;color:#185FA5;border:2px solid #185FA5}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:8px;width:auto;margin-bottom:0}
+
+/* INPUTS */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:#6b7a8d;margin-bottom:5px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1.5px solid #dde3ea;border-radius:8px;font-size:14px;background:#fff;color:#1a2433;outline:none}
+.field input:focus,.field select:focus{border-color:#185FA5}
+
+/* SCAN BOX */
+.scan-box{background:#f8fafc;border:2px dashed #b0bec5;border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;margin-bottom:12px;transition:all .2s}
+.scan-box.scanned{border-color:#1e7e34;background:#f0faf4}
+.scan-box .icon{font-size:36px;margin-bottom:8px}
+.scan-box .scan-label{font-size:13px;color:#6b7a8d}
+.scan-box .scan-value{font-size:15px;font-weight:600;color:#1e7e34;margin-top:4px}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-blue{background:#e3f2fd;color:#1565c0}
+.badge-green{background:#e8f5e9;color:#1b5e20}
+.badge-amber{background:#fff8e1;color:#e65100}
+.badge-red{background:#fce4ec;color:#880e4f}
+.badge-gray{background:#eceff1;color:#455a64}
+
+/* STEPPER */
+.stepper{display:flex;margin-bottom:16px;border-radius:8px;overflow:hidden;background:#e9eef4}
+.step{flex:1;text-align:center;padding:8px 4px;font-size:11px;color:#90a4ae;font-weight:500}
+.step.active{background:#185FA5;color:#fff}
+.step.done{background:#1e7e34;color:#fff}
+
+/* PROGRESS */
+.progress-wrap{background:#e0e0e0;border-radius:4px;height:6px;margin-bottom:16px;overflow:hidden}
+.progress-bar{height:100%;background:#185FA5;border-radius:4px;transition:width .3s}
+
+/* GRID 2 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+
+/* STAT CARD */
+.stat{background:#fff;border-radius:10px;padding:14px 10px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.stat-num{font-size:28px;font-weight:700}
+.stat-label{font-size:11px;color:#6b7a8d;margin-top:2px}
+
+/* LIST ITEM */
+.list-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f4f8}
+.list-item:last-child{border-bottom:none}
+
+/* ALERT */
+.alert{border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13px}
+.alert-info{background:#e3f2fd;color:#1565c0;border:1px solid #90caf9}
+.alert-success{background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7}
+.alert-warn{background:#fff8e1;color:#e65100;border:1px solid #ffcc02}
+.alert-error{background:#fce4ec;color:#880e4f;border:1px solid #f48fb1}
+
+/* LOGIN */
+.login-logo{width:72px;height:72px;background:linear-gradient(135deg,#185FA5,#0d3f7a);border-radius:20px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.login-wrap{max-width:380px;margin:0 auto;padding:32px 20px 20px}
+
+/* TABS */
+.tabs{display:flex;background:#fff;border-radius:10px;padding:4px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tab{flex:1;text-align:center;padding:8px 4px;font-size:12px;color:#90a4ae;cursor:pointer;border-radius:7px;font-weight:500}
+.tab.active{background:#185FA5;color:#fff}
+
+/* NOTIF BANNER */
+.notif-banner{background:#fff3cd;border:1.5px solid #ffc107;border-radius:10px;padding:12px 14px;margin-bottom:12px;cursor:pointer}
+.notif-banner .notif-title{font-size:13px;font-weight:600;color:#856404;margin-bottom:4px}
+.notif-banner .notif-body{font-size:12px;color:#856404}
+
+/* SPINNER */
+.spinner-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;color:#6b7a8d;gap:12px;font-size:14px}
+.spinner{width:32px;height:32px;border:3px solid #e0e0e0;border-top-color:#185FA5;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.toggle-row label{font-size:14px;color:#1a2433}
+.toggle{position:relative;display:inline-block;width:44px;height:24px}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:24px;transition:.3s}
+.slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+input:checked+.slider{background:#185FA5}
+input:checked+.slider:before{transform:translateX(20px)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px;margin:0 auto;max-height:80vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:14px}
+
+/* BOTTOM NAV */
+.bottom-nav{background:#fff;border-top:1px solid #e0e0e0;display:flex;position:sticky;bottom:0;z-index:100}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px;font-size:10px;color:#90a4ae;cursor:pointer;font-weight:500}
+.nav-item.active{color:#185FA5}
+.nav-item .nav-icon{font-size:22px;margin-bottom:2px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ LOGIN ═══ -->
+<div class="screen active" id="s-login">
+  <div class="content" style="display:flex;flex-direction:column;justify-content:center;min-height:100vh">
+    <div class="login-wrap">
+      <div class="login-logo">🏭</div>
+      <h1 style="text-align:center;font-size:22px;margin-bottom:4px">WMS Almacén</h1>
+      <p style="text-align:center;color:#6b7a8d;font-size:13px;margin-bottom:28px">Sistema de gestión de almacén</p>
+      <div class="field"><label>Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="tu@empresa.com" autocomplete="email"/>
+      </div>
+      <div class="field"><label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <div id="login-error" class="alert alert-error" style="display:none"></div>
+      <button class="btn btn-primary" onclick="doLogin()">Entrar</button>
+      <p style="text-align:center;font-size:11px;color:#90a4ae;margin-top:12px">v1.0 · WMS Almacén</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ VALIDADOR ═══ -->
+<div class="screen" id="s-validador">
+  <div class="topbar">
+    <div style="flex:1">
+      <div class="topbar-title" id="v-titulo">Inbound</div>
+      <div class="topbar-sub" id="v-seller"></div>
+    </div>
+    <button class="back-btn" onclick="logout()" title="Salir">⎋</button>
+  </div>
+
+  <!-- Paso 0: pantalla inicio validador -->
+  <div id="vp-inicio" class="content">
+    <div class="grid2">
+      <div class="stat"><div class="stat-num" style="color:#185FA5" id="v-stat-val">–</div><div class="stat-label">En validación</div></div>
+      <div class="stat"><div class="stat-num" style="color:#1e7e34" id="v-stat-disp">–</div><div class="stat-label">Disponibles</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="iniciarInbound()">📦 Iniciar Inbound</button>
+    <button class="btn btn-gray" onclick="verTarimasActivas()">📋 Tarimas activas</button>
+  </div>
+
+  <!-- Paso 1: escanear LP tarima -->
+  <div id="vp-lp" class="content" style="display:none">
+    <div class="stepper">
+      <div class="step active">1 LP Tarima</div>
+      <div class="step">2 Ref</div>
+      <div class="step">3 Detalle</div>
+      <div class="step">4 Foto</div>
+    </div>
+    <p style="font-size:13px;color:#6b7a8d;margin-bottom:12px">Escanea o escribe el LP de la tarima</p>
+    <div class="scan-box" id="scan-lp-box" onclick="enfocarInput('inp-lp')">
+      <div class="icon">📷</div>
+      <div class="scan-label">Toca para escanear o escribe</div>
+    </div>
+    <div class="field"><label>LP Tarima</label>
+      <input type="text" id="inp-lp" placeholder="Ej: LP-2024-00142" oninput="actualizarScanBox('inp-lp','scan-lp-box')"/>
+    </div>
+    <div id="lp-info" style="display:none" class="alert alert-info"></div>
+    <button class="btn btn-primary" onclick="confirmarLP()">Continuar →</button>
+    <button class="btn btn-gray" onclick="volverInicio()">← Cancelar</button>
+  </div>
+
+  <!-- Paso 2: ref interna -->
+  <div id="vp-ref" class="content" style="display:none">
+    <div class="stepper">
+      <div class="step done">1 LP</div>
+      <div class="step active">2 Ref</div>
+      <div class="step">3 Detalle</div>
+      <div class="step">4 Foto</div>
+    </div>
+    <div class="alert alert-info" id="v-lp-badge"></div>
+    <div class="scan-box" id="scan-ref-box" onclick="enfocarInput('inp-ref')">
+      <div class="icon">🔍</div>
+      <div class="scan-label">Escanea Ref. Interna</div>
+    </div>
+    <div class="field"><label>Ref. Interna</label>
+      <input type="text" id="inp-ref" placeholder="Ej: REF-TX-00891" oninput="actualizarScanBox('inp-ref','scan-ref-box')"/>
+    </div>
+    <div id="ref-resultado" style="display:none"></div>
+    <button class="btn btn-primary" onclick="buscarRef()">Buscar en catálogo →</button>
+    <button class="btn btn-gray" onclick="irPaso('vp-lp')">← Atrás</button>
+  </div>
+
+  <!-- Paso 3: detalle item -->
+  <div id="vp-detalle" class="content" style="display:none">
+    <div class="stepper">
+      <div class="step done">1 LP</div>
+      <div class="step done">2 Ref</div>
+      <div class="step active">3 Detalle</div>
+      <div class="step">4 Foto</div>
+    </div>
+    <div id="v-autocomplete-banner" class="alert alert-success" style="display:none">✅ Datos autocargados del catálogo — revisa y completa lo que falte</div>
+    <div class="field"><label>Descripción</label><input type="text" id="inp-desc" placeholder="Descripción del producto"/></div>
+    <div class="field"><label>SKU Odoo</label><input type="text" id="inp-sku" placeholder="SKU-0000"/></div>
+    <div class="field"><label>Cantidad</label><input type="number" id="inp-cant" placeholder="0" min="1"/></div>
+    <div class="field"><label>Color</label><input type="text" id="inp-color" placeholder="Ej: Blanco"/></div>
+    <div class="card" style="padding:10px 14px">
+      <div class="toggle-row">
+        <label>¿Tiene tallas?</label>
+        <label class="toggle"><input type="checkbox" id="chk-tallas" onchange="toggleSeccion('sec-tallas',this.checked)"/><span class="slider"></span></label>
+      </div>
+      <div id="sec-tallas" style="display:none;margin-top:8px">
+        <div class="field" style="margin-bottom:0"><label>Tallas (separadas por coma)</label><input type="text" id="inp-tallas" placeholder="S, M, L, XL"/></div>
+      </div>
+      <div class="toggle-row" style="margin-top:4px">
+        <label>¿Tiene medidas?</label>
+        <label class="toggle"><input type="checkbox" id="chk-medidas" onchange="toggleSeccion('sec-medidas',this.checked)"/><span class="slider"></span></label>
+      </div>
+      <div id="sec-medidas" style="display:none;margin-top:8px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div class="field" style="margin-bottom:0"><label>Largo cm</label><input type="number" id="inp-largo" placeholder="0"/></div>
+          <div class="field" style="margin-bottom:0"><label>Ancho cm</label><input type="number" id="inp-ancho" placeholder="0"/></div>
+          <div class="field" style="margin-bottom:0"><label>Alto cm</label><input type="number" id="inp-alto" placeholder="0"/></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="irPaso('vp-foto')">Siguiente: Foto →</button>
+    <button class="btn btn-gray" onclick="irPaso('vp-ref')">← Atrás</button>
+  </div>
+
+  <!-- Paso 4: foto -->
+  <div id="vp-foto" class="content" style="display:none">
+    <div class="stepper">
+      <div class="step done">1 LP</div>
+      <div class="step done">2 Ref</div>
+      <div class="step done">3 Detalle</div>
+      <div class="step active">4 Foto</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Resumen del ítem</div>
+      <div id="v-resumen-item" style="font-size:13px;color:#1a2433;line-height:1.7"></div>
+    </div>
+    <div class="field"><label>Foto del producto</label>
+      <input type="file" id="inp-foto" accept="image/*" capture="environment" onchange="previewFoto(this)"/>
+    </div>
+    <div id="foto-preview" style="display:none;margin-bottom:12px">
+      <img id="foto-img" style="width:100%;border-radius:10px;max-height:200px;object-fit:cover"/>
+    </div>
+    <div id="v-guardando" class="spinner-wrap" style="display:none"><div class="spinner"></div>Guardando ítem...</div>
+    <button class="btn btn-success" onclick="guardarItem()">💾 Guardar ítem</button>
+    <div class="grid2" style="margin-top:0">
+      <button class="btn btn-outline btn-sm" onclick="otroItem()" style="width:100%;padding:14px">+ Otro ítem</button>
+      <button class="btn btn-danger btn-sm" onclick="abrirCerrarTarima()" style="width:100%;padding:14px">🔒 Cerrar tarima</button>
+    </div>
+    <button class="btn btn-gray" onclick="irPaso('vp-detalle')">← Atrás</button>
+  </div>
+
+  <!-- Paso 5: cerrar tarima -->
+  <div id="vp-cerrar" class="content" style="display:none">
+    <div class="alert alert-success">
+      <strong>✅ Tarima lista para cerrar</strong><br/>
+      <span id="vc-lp-label"></span>
+    </div>
+    <div class="card" id="vc-items-lista"><div class="card-title">Ítems registrados en esta tarima</div><div id="vc-items-body" style="font-size:13px;color:#6b7a8d">Cargando...</div></div>
+    <div class="scan-box" id="scan-zona-box" onclick="enfocarInput('inp-zona')">
+      <div class="icon">📍</div>
+      <div class="scan-label">Escanea Zona_Validación</div>
+    </div>
+    <div class="field"><label>Ubicación destino</label>
+      <input type="text" id="inp-zona" placeholder="Ej: ZONA-VAL-001" oninput="actualizarScanBox('inp-zona','scan-zona-box')" value="Zona_Validacion"/>
+    </div>
+    <div id="v-cerrando" class="spinner-wrap" style="display:none"><div class="spinner"></div>Cerrando tarima...</div>
+    <button class="btn btn-success" onclick="ejecutarCerrarTarima()">✅ Confirmar y cerrar tarima</button>
+    <button class="btn btn-gray" onclick="irPaso('vp-foto')">← Seguir agregando ítems</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ MONTACARGUISTA ═══ -->
+<div class="screen" id="s-montacargas">
+  <div class="topbar">
+    <div style="flex:1">
+      <div class="topbar-title">Putaway</div>
+      <div class="topbar-sub" id="m-seller"></div>
+    </div>
+    <button class="back-btn" onclick="logout()">⎋</button>
+  </div>
+
+  <div id="mp-inicio" class="content">
+    <div id="m-notif-banner" class="notif-banner" style="display:none" onclick="irScreenM('mp-notif')">
+      <div class="notif-title">🔔 Solicitud de montacargas pendiente</div>
+      <div class="notif-body" id="m-notif-resumen">Toca para ver detalles</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Tarimas disponibles para almacenar</div>
+      <div id="m-tarimas-lista"><div class="spinner-wrap"><div class="spinner"></div>Cargando...</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="irScreenM('mp-putaway')">🏗 Iniciar Putaway</button>
+  </div>
+
+  <!-- PUTAWAY -->
+  <div id="mp-putaway" class="content" style="display:none">
+    <div class="scan-box" id="scan-m-lp" onclick="enfocarInput('inp-m-lp')">
+      <div class="icon">📦</div><div class="scan-label">Escanea LP de la tarima</div>
+    </div>
+    <div class="field"><label>LP Tarima</label>
+      <input type="text" id="inp-m-lp" placeholder="LP-2024-XXXXX" oninput="actualizarScanBox('inp-m-lp','scan-m-lp')"/>
+    </div>
+    <div id="m-lp-status" style="display:none" class="alert"></div>
+    <button class="btn btn-outline" onclick="validarLP()">Validar tarima</button>
+    <div id="mp-ubicacion-sec" style="display:none">
+      <div class="scan-box" id="scan-m-ubic" onclick="enfocarInput('inp-m-ubic')">
+        <div class="icon">📍</div><div class="scan-label">Escanea la ubicación destino</div>
+      </div>
+      <div class="field"><label>Ubicación destino (Rack)</label>
+        <input type="text" id="inp-m-ubic" placeholder="Ej: Rack-C-04" oninput="actualizarScanBox('inp-m-ubic','scan-m-ubic')"/>
+      </div>
+      <div class="alert alert-warn" id="m-confirm-msg" style="display:none"></div>
+      <button class="btn btn-success" id="btn-confirm-put" style="display:none" onclick="confirmarPutaway()">✅ Sí, confirmar almacenaje</button>
+      <button class="btn btn-outline" id="btn-preview-put" onclick="previewPutaway()">Ver confirmación</button>
+    </div>
+    <button class="btn btn-gray" onclick="irScreenM('mp-inicio')">← Atrás</button>
+  </div>
+
+  <!-- NOTIF solicitud -->
+  <div id="mp-notif" class="content" style="display:none">
+    <div class="card" style="background:#fff8e1;border:1.5px solid #ffc107">
+      <div class="card-title" style="color:#856404">🚨 Solicitud de ayuda</div>
+      <div id="m-notif-detalle" style="font-size:13px;line-height:1.8;color:#5d4037"></div>
+    </div>
+    <div class="scan-box" id="scan-m-sol-ubic" onclick="enfocarInput('inp-m-sol-ubic')">
+      <div class="icon">📍</div><div class="scan-label">Confirma ubicación</div>
+    </div>
+    <div class="field"><label>Ubicación</label><input type="text" id="inp-m-sol-ubic" oninput="actualizarScanBox('inp-m-sol-ubic','scan-m-sol-ubic')"/></div>
+    <div class="scan-box" id="scan-m-sol-lp" onclick="enfocarInput('inp-m-sol-lp')">
+      <div class="icon">📦</div><div class="scan-label">Escanea LP de la tarima</div>
+    </div>
+    <div class="field"><label>LP Tarima</label><input type="text" id="inp-m-sol-lp" oninput="actualizarScanBox('inp-m-sol-lp','scan-m-sol-lp')"/></div>
+    <button class="btn btn-warn" onclick="atenderSolicitud()">🏗 Mover a Zona_Pick y confirmar</button>
+    <button class="btn btn-gray" onclick="irScreenM('mp-inicio')">← Atrás</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ SURTIDOR ═══ -->
+<div class="screen" id="s-surtidor">
+  <div class="topbar">
+    <div style="flex:1">
+      <div class="topbar-title">Picking</div>
+      <div class="topbar-sub" id="su-seller"></div>
+    </div>
+    <button class="back-btn" onclick="logout()">⎋</button>
+  </div>
+
+  <!-- inicio surtidor -->
+  <div id="sup-inicio" class="content">
+    <div class="field"><label>Selecciona orden de compra</label>
+      <select id="sel-orden" onchange="cargarResumenOrden(this.value)">
+        <option value="">— Elige una orden —</option>
+      </select>
+    </div>
+    <div id="su-resumen-orden" class="card" style="display:none">
+      <div class="card-title">Resumen de la orden</div>
+      <div id="su-resumen-body" style="font-size:13px;line-height:1.9"></div>
+    </div>
+    <button class="btn btn-primary" onclick="iniciarPicking()">🛒 Iniciar Picking</button>
+  </div>
+
+  <!-- escanear LP padre -->
+  <div id="sup-lp" class="content" style="display:none">
+    <div class="alert alert-info" id="su-orden-badge"></div>
+    <div class="scan-box" id="scan-su-lp" onclick="enfocarInput('inp-su-lp')">
+      <div class="icon">📦</div><div class="scan-label">Escanea tu LP de recolección</div>
+    </div>
+    <div class="field"><label>LP padre de recolección</label>
+      <input type="text" id="inp-su-lp" placeholder="LP-PICK-XXXXX" oninput="actualizarScanBox('inp-su-lp','scan-su-lp')"/>
+    </div>
+    <button class="btn btn-primary" onclick="confirmarLPPick()">Comenzar recolección →</button>
+    <button class="btn btn-gray" onclick="irScreenSu('sup-inicio')">← Atrás</button>
+  </div>
+
+  <!-- picking item -->
+  <div id="sup-item" class="content" style="display:none">
+    <div class="progress-wrap"><div class="progress-bar" id="su-progress"></div></div>
+    <div style="text-align:right;font-size:12px;color:#6b7a8d;margin-bottom:10px" id="su-contador"></div>
+    <div class="card" id="su-item-card">
+      <div class="card-title">Ítem a recolectar</div>
+      <div id="su-item-body" style="font-size:13px;line-height:1.9"></div>
+    </div>
+    <div class="grid2">
+      <div class="stat"><div class="stat-num" style="color:#185FA5" id="su-cant-ped">–</div><div class="stat-label">Solicitada</div></div>
+      <div class="field" style="margin-bottom:0"><label>Confirma cantidad</label><input type="number" id="inp-su-cant" placeholder="0" min="0"/></div>
+    </div>
+    <div id="su-alerta-parcial" class="alert alert-warn" style="display:none">⚠️ La cantidad no coincide. ¿Confirmas de todas formas?</div>
+    <button class="btn btn-success" onclick="confirmarItemPick()">✅ Confirmar ítem</button>
+    <div class="grid2" style="margin-top:0">
+      <button class="btn btn-gray" onclick="saltarItem()">⏭ Saltar ítem</button>
+      <button class="btn btn-warn" onclick="irScreenSu('sup-monta')">🏗 Montacargas</button>
+    </div>
+    <button class="btn btn-outline" onclick="verRecolectado()">👁 Ver recolectado</button>
+  </div>
+
+  <!-- solicitar montacargas -->
+  <div id="sup-monta" class="content" style="display:none">
+    <div class="alert alert-warn">Completa los datos para avisar al montacarguista</div>
+    <div class="field"><label>Tu ubicación actual</label><input type="text" id="inp-su-ubic" placeholder="Ej: Rack-B-12"/></div>
+    <div class="field"><label>LP de la tarima que necesitas</label><input type="text" id="inp-su-lp-sol" placeholder="Ej: LP-2024-00099"/></div>
+    <div class="field"><label>SKU que necesitas</label><input type="text" id="inp-su-sku-sol" placeholder="Ej: SKU-8821"/></div>
+    <button class="btn btn-warn" onclick="enviarSolicitudMonta()">🔔 Enviar solicitud</button>
+    <button class="btn btn-gray" onclick="irScreenSu('sup-item')">← Cancelar</button>
+  </div>
+
+  <!-- recolectado -->
+  <div id="sup-recolectado" class="content" style="display:none">
+    <div class="card">
+      <div class="card-title">Ítems recolectados</div>
+      <div id="su-recolectado-body" style="font-size:13px;line-height:1.9;color:#6b7a8d">Ninguno aún</div>
+    </div>
+    <button class="btn btn-gray" onclick="irScreenSu('sup-item')">← Volver al picking</button>
+  </div>
+
+  <!-- cerrar picking -->
+  <div id="sup-cerrar" class="content" style="display:none">
+    <div class="alert alert-success">✅ Orden completada — elige la ubicación de descenso</div>
+    <div class="card">
+      <div class="card-title">Resumen final</div>
+      <div id="su-cierre-body" style="font-size:13px;line-height:1.9"></div>
+    </div>
+    <div class="scan-box" id="scan-su-zona" onclick="enfocarInput('inp-su-zona')">
+      <div class="icon">📍</div><div class="scan-label">Escanea Zona_Calidad</div>
+    </div>
+    <div class="field"><label>Ubicación de descenso</label>
+      <input type="text" id="inp-su-zona" placeholder="Ej: ZONA-CALIDAD-01" oninput="actualizarScanBox('inp-su-zona','scan-su-zona')" value="Zona_Calidad"/>
+    </div>
+    <button class="btn btn-success" onclick="cerrarPicking()">🏁 Finalizar y registrar</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ ADMIN ═══ -->
+<div class="screen" id="s-admin">
+  <div class="topbar">
+    <div style="flex:1">
+      <div class="topbar-title">Panel Administrador</div>
+      <div class="topbar-sub" id="adm-seller"></div>
+    </div>
+    <button class="back-btn" onclick="logout()">⎋</button>
+  </div>
+  <div class="tabs" style="margin:12px 16px 0">
+    <div class="tab active" onclick="tabAdmin('dash',this)">Dashboard</div>
+    <div class="tab" onclick="tabAdmin('cat',this)">Catálogo</div>
+    <div class="tab" onclick="tabAdmin('inv',this)">Inventario</div>
+    <div class="tab" onclick="tabAdmin('hist',this)">Historial</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="adm-dash" class="content">
+    <div class="grid2">
+      <div class="stat"><div class="stat-num" style="color:#185FA5" id="adm-s1">–</div><div class="stat-label">En validación</div></div>
+      <div class="stat"><div class="stat-num" style="color:#1e7e34" id="adm-s2">–</div><div class="stat-label">Disponibles</div></div>
+      <div class="stat"><div class="stat-num" style="color:#e67e22" id="adm-s3">–</div><div class="stat-label">Consumidas</div></div>
+      <div class="stat"><div class="stat-num" style="color:#c0392b" id="adm-s4">–</div><div class="stat-label">En pick</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Órdenes</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center">
+        <div><div style="font-size:20px;font-weight:700;color:#e67e22" id="adm-ord-pend">–</div><div style="font-size:11px;color:#6b7a8d">Pendientes</div></div>
+        <div><div style="font-size:20px;font-weight:700;color:#185FA5" id="adm-ord-proc">–</div><div style="font-size:11px;color:#6b7a8d">En proceso</div></div>
+        <div><div style="font-size:20px;font-weight:700;color:#1e7e34" id="adm-ord-comp">–</div><div style="font-size:11px;color:#6b7a8d">Completadas</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Alertas</div>
+      <div id="adm-alertas" style="font-size:13px;color:#6b7a8d">Cargando...</div>
+    </div>
+    <button class="btn btn-outline" onclick="cargarDashboard()">🔄 Actualizar</button>
+  </div>
+
+  <!-- CATÁLOGO -->
+  <div id="adm-cat" class="content" style="display:none">
+    <div class="field"><input type="text" id="adm-cat-search" placeholder="🔍 Buscar por ref o descripción..." oninput="filtrarCatalogo()"/></div>
+    <div id="adm-cat-lista" style="font-size:13px;color:#6b7a8d">Cargando...</div>
+  </div>
+
+  <!-- INVENTARIO -->
+  <div id="adm-inv" class="content" style="display:none">
+    <div class="field"><input type="text" id="adm-inv-search" placeholder="🔍 Buscar por LP o ubicación..." oninput="filtrarInventario()"/></div>
+    <div id="adm-inv-lista" style="font-size:13px;color:#6b7a8d">Cargando...</div>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div id="adm-hist" class="content" style="display:none">
+    <div id="adm-hist-lista" style="font-size:13px;color:#6b7a8d">Cargando...</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ MODAL CONFIRMACIÓN ═══ -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Confirmar acción</div>
+    <p id="modal-body" style="font-size:14px;color:#6b7a8d;margin-bottom:16px"></p>
+    <button class="btn btn-success" id="modal-ok">Sí, confirmar</button>
+    <button class="btn btn-gray" onclick="cerrarModal()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+const API = 'https://script.google.com/macros/s/AKfycbztZZphR1Pt8PCJjHwgefwbR28LqGYa6YGHgteL4h0uW8N1-tq8_S_knK3Tw7dnDWVa/exec';
+
+// Estado global
+let usuario = null;
+let inbound = { lp: null, ref: null, itemsCount: 0 };
+let picking = { orden: null, lpPadre: null, items: [], indice: 0, recolectados: [] };
+let montaSolicitudActiva = null;
+let catalogoCache = [];
+let inventarioCache = [];
+
+// ─── API helper ─────────────────────────────────────────────
+async function api(params) {
+  const url = new URL(API);
+  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
+  const r = await fetch(url.toString());
+  return r.json();
+}
+
+// ─── PANTALLAS ──────────────────────────────────────────────
+function mostrarScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function irPaso(id) {
+  document.querySelectorAll('#s-validador .content').forEach(c => c.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+function irScreenM(id) {
+  document.querySelectorAll('#s-montacargas .content').forEach(c => c.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+function irScreenSu(id) {
+  document.querySelectorAll('#s-surtidor .content').forEach(c => c.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+// ─── LOGIN ───────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value.trim();
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  if (!email || !pass) { errEl.textContent = 'Completa todos los campos'; errEl.style.display = 'block'; return; }
+  errEl.textContent = '⏳ Verificando...'; errEl.style.display = 'block'; errEl.className = 'alert alert-info';
+  try {
+    const r = await api({ accion: 'login', email, password: pass });
+    if (r.ok) {
+      usuario = r.usuario;
+      errEl.style.display = 'none';
+      iniciarSegunRol();
+    } else {
+      errEl.textContent = r.error || 'Error al iniciar sesión';
+      errEl.className = 'alert alert-error';
+    }
+  } catch(e) {
+    errEl.textContent = 'Error de conexión. Verifica tu internet.';
+    errEl.className = 'alert alert-error';
+  }
+}
+
+function iniciarSegunRol() {
+  const rol = usuario.rol;
+  if (rol === 'validador') {
+    document.getElementById('v-titulo').textContent = 'Inbound · ' + usuario.nombre;
+    document.getElementById('v-seller').textContent = 'Seller: ' + usuario.seller;
+    mostrarScreen('s-validador');
+    cargarStatsValidador();
+  } else if (rol === 'montacarguista') {
+    document.getElementById('m-seller').textContent = usuario.nombre + ' · ' + usuario.seller;
+    mostrarScreen('s-montacargas');
+    cargarTarimasDisponibles();
+    iniciarPollingMonta();
+  } else if (rol === 'surtidor') {
+    document.getElementById('su-seller').textContent = usuario.nombre + ' · ' + usuario.seller;
+    mostrarScreen('s-surtidor');
+    cargarOrdenes();
+  } else if (rol === 'admin') {
+    document.getElementById('adm-seller').textContent = usuario.nombre + ' · ' + usuario.seller;
+    mostrarScreen('s-admin');
+    cargarDashboard();
+    cargarCatalogo();
+    cargarInventario();
+  }
+}
+
+function logout() {
+  usuario = null;
+  inbound = { lp: null, ref: null, itemsCount: 0 };
+  picking = { orden: null, lpPadre: null, items: [], indice: 0, recolectados: [] };
+  mostrarScreen('s-login');
+}
+
+// ─── HELPERS UI ──────────────────────────────────────────────
+function enfocarInput(id) { document.getElementById(id).focus(); }
+
+function actualizarScanBox(inputId, boxId) {
+  const val = document.getElementById(inputId).value.trim();
+  const box = document.getElementById(boxId);
+  if (val) {
+    box.classList.add('scanned');
+    box.innerHTML = `<div class="icon">✅</div><div class="scan-value">${val}</div>`;
+  } else {
+    box.classList.remove('scanned');
+    box.innerHTML = `<div class="icon">📷</div><div class="scan-label">Escanea o escribe</div>`;
+  }
+}
+
+function toggleSeccion(id, show) {
+  document.getElementById(id).style.display = show ? 'block' : 'none';
+}
+
+function mostrarModal(titulo, cuerpo, callback) {
+  document.getElementById('modal-title').textContent = titulo;
+  document.getElementById('modal-body').textContent = cuerpo;
+  document.getElementById('modal-ok').onclick = () => { cerrarModal(); callback(); };
+  document.getElementById('modal-confirm').classList.add('open');
+}
+
+function cerrarModal() {
+  document.getElementById('modal-confirm').classList.remove('open');
+}
+
+// ─── VALIDADOR — INBOUND ─────────────────────────────────────
+async function cargarStatsValidador() {
+  try {
+    const r = await api({ accion: 'dashboard', seller: usuario.seller });
+    if (r.ok) {
+      document.getElementById('v-stat-val').textContent  = r.tarimas.En_Validacion;
+      document.getElementById('v-stat-disp').textContent = r.tarimas.Disponible;
+    }
+  } catch(e) {}
+}
+
+function volverInicio() {
+  inbound = { lp: null, ref: null, itemsCount: 0 };
+  irPaso('vp-inicio');
+  cargarStatsValidador();
+}
+
+function iniciarInbound() { irPaso('vp-lp'); }
+
+function confirmarLP() {
+  const lp = document.getElementById('inp-lp').value.trim();
+  if (!lp) { alert('Escanea o escribe el LP de la tarima'); return; }
+  inbound.lp = lp;
+  inbound.itemsCount = 0;
+  document.getElementById('v-lp-badge').textContent = '📦 Tarima activa: ' + lp;
+  irPaso('vp-ref');
+}
+
+async function buscarRef() {
+  const ref = document.getElementById('inp-ref').value.trim();
+  if (!ref) { alert('Escribe o escanea la Ref. Interna'); return; }
+  inbound.ref = ref;
+  const res = document.getElementById('ref-resultado');
+  res.style.display = 'none';
+  try {
+    const r = await api({ accion: 'buscar_ref', ref });
+    if (r.ok && r.encontrado) {
+      const d = r.datos;
+      res.innerHTML = `<div class="alert alert-success">✅ En catálogo: <b>${d.Descripcion_Producto || ''}</b><br>SKU: ${d.SKU_Odoo || '—'} · Color: ${d.Color || '—'}</div>`;
+      res.style.display = 'block';
+      document.getElementById('v-autocomplete-banner').style.display = 'block';
+      document.getElementById('inp-desc').value  = d.Descripcion_Producto || '';
+      document.getElementById('inp-sku').value   = d.SKU_Odoo || '';
+      document.getElementById('inp-color').value = d.Color || '';
+      if (d.Talla) { document.getElementById('inp-tallas').value = d.Talla; document.getElementById('chk-tallas').checked = true; toggleSeccion('sec-tallas', true); }
+      if (d.Medida === true || d.Medida === 'TRUE') { document.getElementById('chk-medidas').checked = true; toggleSeccion('sec-medidas', true); document.getElementById('inp-largo').value = d.Largo_cm || ''; document.getElementById('inp-ancho').value = d.Ancho_cm || ''; document.getElementById('inp-alto').value = d.Alto_cm || ''; }
+    } else {
+      res.innerHTML = `<div class="alert alert-info">ℹ️ Ref. nueva — completa los datos manualmente</div>`;
+      res.style.display = 'block';
+      document.getElementById('v-autocomplete-banner').style.display = 'none';
+    }
+    setTimeout(() => irPaso('vp-detalle'), 800);
+  } catch(e) {
+    res.innerHTML = `<div class="alert alert-error">Error buscando ref. Continúa manualmente.</div>`;
+    res.style.display = 'block';
+    setTimeout(() => irPaso('vp-detalle'), 1000);
+  }
+}
+
+function previewFoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('foto-img').src = e.target.result;
+    document.getElementById('foto-preview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+  // Mostrar resumen
+  const desc  = document.getElementById('inp-desc').value;
+  const sku   = document.getElementById('inp-sku').value;
+  const cant  = document.getElementById('inp-cant').value;
+  const color = document.getElementById('inp-color').value;
+  document.getElementById('v-resumen-item').innerHTML =
+    `<b>Ref:</b> ${inbound.ref}<br><b>Desc:</b> ${desc}<br><b>SKU:</b> ${sku}<br><b>Cant:</b> ${cant}<br><b>Color:</b> ${color}`;
+}
+
+async function guardarItem() {
+  const desc = document.getElementById('inp-desc').value.trim();
+  const cant = document.getElementById('inp-cant').value.trim();
+  if (!desc || !cant) { alert('Descripción y cantidad son obligatorias'); return; }
+
+  document.getElementById('v-guardando').style.display = 'flex';
+  const params = {
+    accion: 'guardar_item',
+    lp_tarima:   inbound.lp,
+    ref_interna: inbound.ref,
+    sku_odoo:    document.getElementById('inp-sku').value,
+    descripcion: desc,
+    cantidad:    cant,
+    color:       document.getElementById('inp-color').value,
+    talla:       document.getElementById('chk-tallas').checked ? document.getElementById('inp-tallas').value : '',
+    medida:      document.getElementById('chk-medidas').checked ? 'true' : 'false',
+    largo:       document.getElementById('inp-largo').value,
+    ancho:       document.getElementById('inp-ancho').value,
+    alto:        document.getElementById('inp-alto').value,
+    usuario:     usuario.email,
+    seller:      usuario.seller,
+    foto_url:    '',
+  };
+  try {
+    const r = await api(params);
+    document.getElementById('v-guardando').style.display = 'none';
+    if (r.ok) { inbound.itemsCount++; alert('✅ Ítem guardado correctamente'); }
+    else { alert('Error: ' + r.error); }
+  } catch(e) {
+    document.getElementById('v-guardando').style.display = 'none';
+    alert('Error de conexión');
+  }
+}
+
+function otroItem() {
+  inbound.ref = null;
+  document.getElementById('inp-ref').value = '';
+  document.getElementById('inp-desc').value = '';
+  document.getElementById('inp-sku').value = '';
+  document.getElementById('inp-cant').value = '';
+  document.getElementById('inp-color').value = '';
+  document.getElementById('inp-tallas').value = '';
+  document.getElementById('chk-tallas').checked = false; toggleSeccion('sec-tallas', false);
+  document.getElementById('chk-medidas').checked = false; toggleSeccion('sec-medidas', false);
+  document.getElementById('foto-preview').style.display = 'none';
+  document.getElementById('ref-resultado').style.display = 'none';
+  actualizarScanBox('inp-ref','scan-ref-box');
+  irPaso('vp-ref');
+}
+
+function abrirCerrarTarima() {
+  document.getElementById('vc-lp-label').textContent = 'LP: ' + inbound.lp + ' · ' + inbound.itemsCount + ' ítem(s) registrado(s)';
+  document.getElementById('vc-items-body').textContent = 'Cargando lista...';
+  irPaso('vp-cerrar');
+  // Cargar items de la tarima del inventario
+  api({ accion: 'inventario_completo', seller: usuario.seller }).then(r => {
+    if (r.ok) {
+      const items = r.inventario.filter(i => i.LP_Tarima === inbound.lp);
+      if (items.length === 0) { document.getElementById('vc-items-body').textContent = 'Sin ítems registrados aún.'; return; }
+      document.getElementById('vc-items-body').innerHTML = items.map(i =>
+        `<div class="list-item"><span>${i.Ref_Interna}</span><span>${i.Descripcion} ×${i.Cantidad}</span></div>`
+      ).join('');
+    }
+  }).catch(() => { document.getElementById('vc-items-body').textContent = 'Error cargando ítems.'; });
+}
+
+async function ejecutarCerrarTarima() {
+  const zona = document.getElementById('inp-zona').value.trim();
+  if (!zona) { alert('Escanea o escribe la zona de destino'); return; }
+  mostrarModal(
+    '¿Cerrar tarima?',
+    `Tarima ${inbound.lp} → ${zona}. Esto cambiará el estatus a Disponible.`,
+    async () => {
+      document.getElementById('v-cerrando').style.display = 'flex';
+      try {
+        const r = await api({ accion: 'cerrar_tarima', lp: inbound.lp, ubicacion: zona, usuario: usuario.email });
+        document.getElementById('v-cerrando').style.display = 'none';
+        if (r.ok) { alert('✅ Tarima cerrada y movida a ' + zona); volverInicio(); }
+        else { alert('Error: ' + r.error); }
+      } catch(e) {
+        document.getElementById('v-cerrando').style.display = 'none';
+        alert('Error de conexión');
+      }
+    }
+  );
+}
+
+async function verTarimasActivas() {
+  irPaso('vp-inicio');
+  await cargarStatsValidador();
+}
+
+// ─── MONTACARGUISTA ──────────────────────────────────────────
+async function cargarTarimasDisponibles() {
+  const lista = document.getElementById('m-tarimas-lista');
+  lista.innerHTML = '<div class="spinner-wrap"><div class="spinner"></div>Cargando...</div>';
+  try {
+    const r = await api({ accion: 'tarimas_disponibles', seller: usuario.seller });
+    if (r.ok && r.tarimas.length > 0) {
+      lista.innerHTML = r.tarimas.map(t =>
+        `<div class="list-item"><div><div style="font-weight:500">${t.lp}</div><div style="font-size:11px;color:#6b7a8d">${t.ubicacion} · ${t.items} ítem(s)</div></div><span class="badge badge-green">Disponible</span></div>`
+      ).join('');
+    } else {
+      lista.innerHTML = '<p style="color:#6b7a8d;font-size:13px;padding:8px 0">No hay tarimas disponibles por ahora.</p>';
+    }
+  } catch(e) { lista.innerHTML = '<p style="color:#c0392b;font-size:13px">Error de conexión</p>'; }
+}
+
+function iniciarPollingMonta() {
+  verificarSolicitudes();
+  setInterval(verificarSolicitudes, 20000);
+}
+
+async function verificarSolicitudes() {
+  try {
+    const r = await api({ accion: 'solicitudes_pendientes', usuario: usuario.email });
+    if (r.ok && r.solicitudes.length > 0) {
+      const sol = r.solicitudes[0];
+      montaSolicitudActiva = sol;
+      document.getElementById('m-notif-banner').style.display = 'block';
+      document.getElementById('m-notif-resumen').textContent = `Surtidor en ${sol.Ubicacion} · Tarima: ${sol.LP_Tarima}`;
+      document.getElementById('m-notif-detalle').innerHTML =
+        `📍 <b>Ubicación:</b> ${sol.Ubicacion}<br>📦 <b>Tarima:</b> ${sol.LP_Tarima}<br>🏷 <b>SKU:</b> ${sol.SKU_Requerido}<br>👤 <b>Surtidor:</b> ${sol.Surtidor}`;
+      document.getElementById('inp-m-sol-ubic').value = sol.Ubicacion;
+      document.getElementById('inp-m-sol-lp').value = sol.LP_Tarima;
+      actualizarScanBox('inp-m-sol-ubic','scan-m-sol-ubic');
+      actualizarScanBox('inp-m-sol-lp','scan-m-sol-lp');
+    } else {
+      document.getElementById('m-notif-banner').style.display = 'none';
+      montaSolicitudActiva = null;
+    }
+  } catch(e) {}
+}
+
+async function validarLP() {
+  const lp = document.getElementById('inp-m-lp').value.trim();
+  if (!lp) { alert('Escanea o escribe el LP'); return; }
+  const statusEl = document.getElementById('m-lp-status');
+  statusEl.style.display = 'block';
+  statusEl.className = 'alert alert-info';
+  statusEl.textContent = 'Validando...';
+  try {
+    const r = await api({ accion: 'validar_lp_disponible', lp });
+    if (r.ok && r.valido) {
+      statusEl.className = 'alert alert-success';
+      statusEl.textContent = '✅ Tarima disponible para almacenar';
+      document.getElementById('mp-ubicacion-sec').style.display = 'block';
+    } else {
+      statusEl.className = 'alert alert-error';
+      statusEl.textContent = '❌ ' + (r.error || 'LP no disponible');
+    }
+  } catch(e) { statusEl.className = 'alert alert-error'; statusEl.textContent = 'Error de conexión'; }
+}
+
+function previewPutaway() {
+  const lp   = document.getElementById('inp-m-lp').value.trim();
+  const ubic = document.getElementById('inp-m-ubic').value.trim();
+  if (!ubic) { alert('Escanea o escribe la ubicación destino'); return; }
+  const msg = document.getElementById('m-confirm-msg');
+  msg.style.display = 'block';
+  msg.textContent = `¿Almacenar tarima ${lp} en ${ubic}?`;
+  document.getElementById('btn-confirm-put').style.display = 'block';
+  document.getElementById('btn-preview-put').style.display = 'none';
+}
+
+async function confirmarPutaway() {
+  const lp   = document.getElementById('inp-m-lp').value.trim();
+  const ubic = document.getElementById('inp-m-ubic').value.trim();
+  try {
+    const r = await api({ accion: 'ejecutar_putaway', lp, ubicacion_destino: ubic, usuario: usuario.email });
+    if (r.ok) {
+      alert('✅ Tarima ' + lp + ' almacenada en ' + ubic);
+      document.getElementById('inp-m-lp').value = '';
+      document.getElementById('inp-m-ubic').value = '';
+      actualizarScanBox('inp-m-lp','scan-m-lp');
+      actualizarScanBox('inp-m-ubic','scan-m-ubic');
+      document.getElementById('mp-ubicacion-sec').style.display = 'none';
+      document.getElementById('m-lp-status').style.display = 'none';
+      document.getElementById('m-confirm-msg').style.display = 'none';
+      document.getElementById('btn-confirm-put').style.display = 'none';
+      document.getElementById('btn-preview-put').style.display = 'block';
+      cargarTarimasDisponibles();
+      irScreenM('mp-inicio');
+    } else { alert('Error: ' + r.error); }
+  } catch(e) { alert('Error de conexión'); }
+}
+
+async function atenderSolicitud() {
+  if (!montaSolicitudActiva) { alert('No hay solicitud activa'); return; }
+  const lp   = document.getElementById('inp-m-sol-lp').value.trim();
+  const ubic = document.getElementById('inp-m-sol-ubic').value.trim();
+  if (!lp || !ubic) { alert('Completa ubicación y LP'); return; }
+  try {
+    const r = await api({ accion: 'atender_solicitud', id_solicitud: montaSolicitudActiva.ID_Solicitud, lp_tarima: lp, usuario: usuario.email });
+    if (r.ok) {
+      alert('✅ Solicitud atendida. Tarima ' + lp + ' movida a Zona_Pick');
+      montaSolicitudActiva = null;
+      document.getElementById('m-notif-banner').style.display = 'none';
+      irScreenM('mp-inicio');
+    } else { alert('Error: ' + r.error); }
+  } catch(e) { alert('Error de conexión'); }
+}
+
+// ─── SURTIDOR — PICKING ──────────────────────────────────────
+async function cargarOrdenes() {
+  try {
+    const r = await api({ accion: 'ordenes_pendientes', seller: usuario.seller });
+    const sel = document.getElementById('sel-orden');
+    sel.innerHTML = '<option value="">— Elige una orden —</option>';
+    if (r.ok) r.ordenes.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o.id_orden;
+      opt.textContent = o.id_orden + ' · ' + o.total + ' ítems · ' + o.estatus;
+      sel.appendChild(opt);
+    });
+  } catch(e) {}
+}
+
+async function cargarResumenOrden(id) {
+  const wrap = document.getElementById('su-resumen-orden');
+  if (!id) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  document.getElementById('su-resumen-body').textContent = 'Cargando...';
+  try {
+    const r = await api({ accion: 'detalle_orden', id_orden: id });
+    if (r.ok) {
+      picking.items = r.items;
+      document.getElementById('su-resumen-body').innerHTML =
+        `<b>Orden:</b> ${id}<br><b>Total ítems:</b> ${r.items.length}<br>` +
+        r.items.map(i => `• ${i.SKU_Odoo} — ${i.Ref_Interna} × ${i.Cantidad_Solicitada}`).join('<br>');
+    }
+  } catch(e) { document.getElementById('su-resumen-body').textContent = 'Error cargando orden'; }
+}
+
+function iniciarPicking() {
+  const id = document.getElementById('sel-orden').value;
+  if (!id) { alert('Selecciona una orden primero'); return; }
+  picking.orden = id;
+  picking.indice = 0;
+  picking.recolectados = [];
+  document.getElementById('su-orden-badge').textContent = '📋 Orden: ' + id;
+  irScreenSu('sup-lp');
+}
+
+function confirmarLPPick() {
+  const lp = document.getElementById('inp-su-lp').value.trim();
+  if (!lp) { alert('Escanea o escribe el LP de recolección'); return; }
+  picking.lpPadre = lp;
+  mostrarItemPicking();
+  irScreenSu('sup-item');
+}
+
+function mostrarItemPicking() {
+  if (picking.indice >= picking.items.length) {
+    irScreenSu('sup-cerrar');
+    const r = picking.recolectados;
+    document.getElementById('su-cierre-body').innerHTML =
+      `<b>Orden:</b> ${picking.orden}<br><b>LP:</b> ${picking.lpPadre}<br><b>Ítems:</b> ${r.length}`;
+    return;
+  }
+  const item = picking.items[picking.indice];
+  const pct = Math.round((picking.indice / picking.items.length) * 100);
+  document.getElementById('su-progress').style.width = pct + '%';
+  document.getElementById('su-contador').textContent = `${picking.indice + 1} / ${picking.items.length}`;
+  document.getElementById('su-cant-ped').textContent = item.Cantidad_Solicitada;
+  document.getElementById('inp-su-cant').value = '';
+  document.getElementById('su-alerta-parcial').style.display = 'none';
+  document.getElementById('su-item-body').innerHTML =
+    `<b>SKU Odoo:</b> ${item.SKU_Odoo}<br><b>Ref:</b> ${item.Ref_Interna}<br><b>Descripción:</b> ${item.Ref_Interna}<br>` +
+    `<b>Ubicación sugerida:</b> 📍 ${item.Ubicacion_Sugerida || '—'}`;
+}
+
+async function confirmarItemPick() {
+  const item = picking.items[picking.indice];
+  const cantReal = Number(document.getElementById('inp-su-cant').value);
+  const cantSol  = Number(item.Cantidad_Solicitada);
+  if (isNaN(cantReal) || cantReal < 0) { alert('Ingresa una cantidad válida'); return; }
+  if (cantReal !== cantSol && document.getElementById('su-alerta-parcial').style.display === 'none') {
+    document.getElementById('su-alerta-parcial').style.display = 'block';
+    return;
+  }
+  try {
+    await api({
+      accion: 'confirmar_item_pick',
+      id_orden: picking.orden,
+      lp_recoleccion: picking.lpPadre,
+      ref_interna: item.Ref_Interna,
+      sku_odoo: item.SKU_Odoo,
+      cantidad_solicitada: cantSol,
+      cantidad_real: cantReal,
+      ubicacion_origen: item.Ubicacion_Sugerida || '',
+      usuario: usuario.email,
+      seller: usuario.seller,
+    });
+    picking.recolectados.push({ ...item, cantReal });
+    picking.indice++;
+    mostrarItemPicking();
+  } catch(e) { alert('Error guardando ítem'); }
+}
+
+function saltarItem() {
+  const item = picking.items.splice(picking.indice, 1)[0];
+  picking.items.push(item);
+  mostrarItemPicking();
+}
+
+function verRecolectado() {
+  const body = picking.recolectados.length === 0
+    ? 'Ninguno aún'
+    : picking.recolectados.map(i => `✅ ${i.SKU_Odoo} × ${i.cantReal}`).join('<br>');
+  document.getElementById('su-recolectado-body').innerHTML = body;
+  irScreenSu('sup-recolectado');
+}
+
+async function enviarSolicitudMonta() {
+  const ubic = document.getElementById('inp-su-ubic').value.trim();
+  const lp   = document.getElementById('inp-su-lp-sol').value.trim();
+  const sku  = document.getElementById('inp-su-sku-sol').value.trim();
+  if (!ubic || !lp) { alert('Completa ubicación y LP'); return; }
+  try {
+    const r = await api({ accion: 'solicitar_montacargas', usuario: usuario.email, ubicacion: ubic, lp_tarima: lp, sku_requerido: sku });
+    if (r.ok) { alert('🔔 Solicitud enviada al montacarguista'); irScreenSu('sup-item'); }
+    else { alert('Error: ' + r.error); }
+  } catch(e) { alert('Error de conexión'); }
+}
+
+async function cerrarPicking() {
+  const zona = document.getElementById('inp-su-zona').value.trim();
+  if (!zona) { alert('Escanea o escribe la zona de descenso'); return; }
+  try {
+    const r = await api({ accion: 'cerrar_picking', id_orden: picking.orden, lp_recoleccion: picking.lpPadre, ubicacion_descenso: zona });
+    if (r.ok) {
+      alert('🏁 Picking completado. Orden ' + picking.orden + ' cerrada.');
+      picking = { orden: null, lpPadre: null, items: [], indice: 0, recolectados: [] };
+      cargarOrdenes();
+      irScreenSu('sup-inicio');
+    } else { alert('Error: ' + r.error); }
+  } catch(e) { alert('Error de conexión'); }
+}
+
+// ─── ADMIN ───────────────────────────────────────────────────
+async function cargarDashboard() {
+  try {
+    const r = await api({ accion: 'dashboard', seller: usuario.seller });
+    if (r.ok) {
+      document.getElementById('adm-s1').textContent = r.tarimas.En_Validacion;
+      document.getElementById('adm-s2').textContent = r.tarimas.Disponible;
+      document.getElementById('adm-s3').textContent = r.tarimas.Consumido;
+      document.getElementById('adm-s4').textContent = r.tarimas.Pick;
+      document.getElementById('adm-ord-pend').textContent = r.ordenes.Pendiente;
+      document.getElementById('adm-ord-proc').textContent = r.ordenes.En_Proceso;
+      document.getElementById('adm-ord-comp').textContent = r.ordenes.Completada;
+      const alertasEl = document.getElementById('adm-alertas');
+      const alertas = [];
+      if (r.tarimas.En_Validacion > 0) alertas.push(`⚠️ ${r.tarimas.En_Validacion} tarima(s) en validación`);
+      if (r.solicitudes_pendientes > 0) alertas.push(`🔔 ${r.solicitudes_pendientes} solicitud(es) de montacargas`);
+      alertasEl.innerHTML = alertas.length ? alertas.join('<br>') : '✅ Sin alertas activas';
+    }
+  } catch(e) { document.getElementById('adm-alertas').textContent = 'Error cargando datos'; }
+}
+
+async function cargarCatalogo() {
+  try {
+    const r = await api({ accion: 'catalogo_completo', seller: usuario.seller });
+    if (r.ok) { catalogoCache = r.catalogo; renderCatalogo(catalogoCache); }
+  } catch(e) {}
+}
+
+function renderCatalogo(items) {
+  const el = document.getElementById('adm-cat-lista');
+  if (!items.length) { el.innerHTML = '<p>Sin productos en catálogo</p>'; return; }
+  el.innerHTML = items.map(i => `
+    <div class="card">
+      <div style="font-weight:500;font-size:14px">${i.Ref_Interna}</div>
+      <div style="font-size:12px;color:#6b7a8d">${i.Descripcion_Producto || '—'} · SKU: ${i.SKU_Odoo || '—'}</div>
+      <div style="font-size:12px;color:#6b7a8d">Color: ${i.Color || '—'} · Tallas: ${i.Talla || '—'}</div>
+      <div style="margin-top:4px">${i.Foto_Referencia ? '<span class="badge badge-green">Foto ✓</span>' : '<span class="badge badge-red">Sin foto</span>'}</div>
+    </div>`).join('');
+}
+
+function filtrarCatalogo() {
+  const q = document.getElementById('adm-cat-search').value.toLowerCase();
+  renderCatalogo(catalogoCache.filter(i =>
+    (i.Ref_Interna||'').toLowerCase().includes(q) ||
+    (i.Descripcion_Producto||'').toLowerCase().includes(q)
+  ));
+}
+
+async function cargarInventario() {
+  try {
+    const r = await api({ accion: 'inventario_completo', seller: usuario.seller });
+    if (r.ok) { inventarioCache = r.inventario; renderInventario(inventarioCache); }
+  } catch(e) {}
+}
+
+function renderInventario(items) {
+  const el = document.getElementById('adm-inv-lista');
+  if (!items.length) { el.innerHTML = '<p>Sin registros en inventario</p>'; return; }
+  const colores = { En_Validacion:'badge-blue', Disponible:'badge-green', Consumido:'badge-amber', Pick:'badge-red' };
+  el.innerHTML = items.map(i => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:500">${i.LP_Tarima}</div>
+        <span class="badge ${colores[i.Estatus]||'badge-gray'}">${i.Estatus}</span>
+      </div>
+      <div style="font-size:12px;color:#6b7a8d">${i.Ref_Interna} · ${i.Descripcion}</div>
+      <div style="font-size:12px;color:#6b7a8d">📍 ${i.Ubicacion_Actual} · ×${i.Cantidad}</div>
+    </div>`).join('');
+}
+
+function filtrarInventario() {
+  const q = document.getElementById('adm-inv-search').value.toLowerCase();
+  renderInventario(inventarioCache.filter(i =>
+    (i.LP_Tarima||'').toLowerCase().includes(q) ||
+    (i.Ubicacion_Actual||'').toLowerCase().includes(q) ||
+    (i.Ref_Interna||'').toLowerCase().includes(q)
+  ));
+}
+
+function tabAdmin(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['dash','cat','inv','hist'].forEach(id => {
+    document.getElementById('adm-' + id).style.display = id === tab ? 'block' : 'none';
+  });
+  if (tab === 'inv') cargarInventario();
+  if (tab === 'cat') cargarCatalogo();
+}
+
+// Enter en login
+document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>
